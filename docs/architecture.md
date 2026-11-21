@@ -1,6 +1,6 @@
 # Architecture and trust boundaries
 
-> **Status — 2026-11-21.** This document describes the verified local-inference architecture benchmarked in November 2026: Hermes calling Ollama on loopback, with Qwen3.6 35B-A3B as the primary model on the 24 GB retune. The daily Hermes assistant currently runs on hosted inference (`opencode-go`, with an OpenRouter fallback) while the local Ollama instance is offline; the configuration below is the reference for restoring the local stack.
+> **Status (2026-11-21): Local inference is on hold.** This document preserves the verified November 2026 local-inference architecture (Hermes calling Ollama on loopback with Qwen3.6 35B-A3B on 24 GB RAM). Local Ollama work is paused while desktop RAM is degraded and underclocked after removing a failed stick. In the meantime, daily Hermes runs on hosted inference (`opencode-go` with an OpenRouter fallback) while keeping local SearXNG, Crawl4AI, and Qdrant/Mnemosyne services on the host.
 
 ## Components
 

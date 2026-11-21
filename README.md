@@ -5,7 +5,7 @@
 ### Hermes · Ollama · open-weight models · Linux
 
 [![CI](https://github.com/SaiAnumula/local-ai-assistant/actions/workflows/ci.yml/badge.svg)](https://github.com/SaiAnumula/local-ai-assistant/actions/workflows/ci.yml)
-![Status](https://img.shields.io/badge/status-active%20development-f59e0b?style=flat-square)
+![Status](https://img.shields.io/badge/status-on%20hold%20(RAM)-f59e0b?style=flat-square)
 ![Platform](https://img.shields.io/badge/platform-Linux-FCC624?style=flat-square&logo=linux&logoColor=black)
 ![Runtime](https://img.shields.io/badge/runtime-Ollama-000000?style=flat-square)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
@@ -16,7 +16,7 @@ I run a personal assistant on my own desktop with [Hermes](https://github.com/no
 
 This repository holds the parts that are safe to publish: architecture notes, benchmark tooling, test harnesses, raw results, and what I learned choosing and tuning models on consumer hardware.
 
-> **Status — 2026-11-21.** The Ollama + Qwen3.6 24 GB local-inference stack documented here is the verified, benchmarked architecture as of November 2026, and every benchmark table and telemetry result below reflects it. My daily Hermes assistant is currently running on hosted inference (`opencode-go`, with an OpenRouter fallback) while the local Ollama instance is offline. The documented stack is the reference configuration for bringing local inference back online.
+> **Status (2026-11-21): Local inference is on hold.** After removing a failed RAM stick and lowering memory clock speeds to keep the desktop stable, local Ollama benchmarking and inference are paused until the RAM is replaced. Everything from the earlier 32 GB and 24 GB local runs stays documented below as the baseline, and the [Current daily setup](#current-daily-setup-while-local-inference-is-on-hold) section shows how Hermes runs right now.
 
 ## Highlights
 
@@ -43,9 +43,9 @@ flowchart TD
 
 Component roles and trust boundaries are in [docs/architecture.md](docs/architecture.md).
 
-## Current setup
+## Local inference setup (pre-hold baseline)
 
-Confirmed against the live install on 2026-11-05.
+Confirmed against the live local Ollama install on 2026-11-05, before local inference was put on hold due to desktop RAM issues.
 
 | Layer | Configuration |
 |---|---|
@@ -57,6 +57,20 @@ Confirmed against the live install on 2026-11-05.
 | Secondary model | Ornith 1.5 9B Q4_K_M for image input and context compression |
 | Interfaces | CLI, Discord gateway, Odysseus web UI through the Hermes gateway |
 | Memory | Mnemosyne, with a daily ingest and consolidation job |
+
+## Current daily setup (while local inference is on hold)
+
+Confirmed on 2026-11-21. Ollama is offline while desktop memory is degraded and underclocked, so Hermes runs on hosted inference with local search, extraction, and memory services still running on the PC.
+
+| Layer | Configuration |
+|---|---|
+| Agent | Hermes (backend + multiplexed Discord gateway) on CachyOS |
+| Primary inference | OpenCode Go (`glm-5.3-flash`) |
+| Fallback provider | OpenRouter (`deepseek/deepseek-v4.1-flash`) |
+| Research sub-profile | Sandboxed Gemma profile (`gemini-4-hydrogen-high`) for public web sweeps |
+| Web search & extract | Self-hosted SearXNG and Crawl4AI containers on loopback |
+| Memory | Mnemosyne backed by local Qdrant (local LLM reflection disabled while Ollama is off) |
+| Interfaces | CLI, Discord gateway, private web dashboard over Tailscale |
 
 ## Hardware
 
