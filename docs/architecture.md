@@ -1,5 +1,7 @@
 # Architecture and trust boundaries
 
+> **Status — 2026-11-21.** This document describes the verified local-inference architecture benchmarked in November 2026: Hermes calling Ollama on loopback, with Qwen3.6 35B-A3B as the primary model on the 24 GB retune. The daily Hermes assistant currently runs on hosted inference (`opencode-go`, with an OpenRouter fallback) while the local Ollama instance is offline; the configuration below is the reference for restoring the local stack.
+
 ## Components
 
 | Component | Role |

@@ -16,6 +16,8 @@ I run a personal assistant on my own desktop with [Hermes](https://github.com/no
 
 This repository holds the parts that are safe to publish: architecture notes, benchmark tooling, test harnesses, raw results, and what I learned choosing and tuning models on consumer hardware.
 
+> **Status — 2026-11-21.** The Ollama + Qwen3.6 24 GB local-inference stack documented here is the verified, benchmarked architecture as of November 2026, and every benchmark table and telemetry result below reflects it. My daily Hermes assistant is currently running on hosted inference (`opencode-go`, with an OpenRouter fallback) while the local Ollama instance is offline. The documented stack is the reference configuration for bringing local inference back online.
+
 ## Highlights
 
 - Picked the production model with a six-case reliability suite run inside the real agent, after a speed-based pick failed on real tasks ([results](benchmarks/model-results.md#round-2-real-hermes-agent-loop))
