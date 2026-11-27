@@ -1,6 +1,6 @@
 # Architecture and trust boundaries
 
-> **Status (2026-11-21): Local inference is on hold.** This document preserves the verified November 2026 local-inference architecture (Hermes calling Ollama on loopback with Qwen3.6 35B-A3B on 24 GB RAM). Local Ollama work is paused while desktop RAM is degraded and underclocked after removing a failed stick. In the meantime, daily Hermes runs on hosted inference (`opencode-go` with an OpenRouter fallback) while keeping local SearXNG, Crawl4AI, and Qdrant/Mnemosyne services on the host.
+> **Status (2026-11-26).** This document preserves the historical November 2026 local-inference architecture (Hermes calling Ollama on loopback with Qwen3.6 35B-A3B on 24 GB RAM). I retired standalone Ollama on 2026-11-24 and moved the local stack to PolyStrata with Ornith 1.5 35B. That local PolyStrata setup is paused, so daily Hermes runs on hosted inference (`opencode-go` with an OpenRouter fallback) while SearXNG, Crawl4AI, and Qdrant/Mnemosyne remain on the host.
 
 ## Components
 

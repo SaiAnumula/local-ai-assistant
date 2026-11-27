@@ -23,7 +23,7 @@ This repository holds the parts that are safe to publish: architecture notes, be
 - Picked the production model with a six-case reliability suite run inside the real agent, after a speed-based pick failed on real tasks ([results](benchmarks/model-results.md#round-2-real-hermes-agent-loop))
 - Re-tuned the stack after losing 8 GB of RAM: moved KV cache to q8_0 (1.2 GB of VRAM saved at 128K), measured fit under systemd memory limits, and cut context to 64K when 128K did not fit
 - Wrote a Bash benchmark tool and Python harnesses for prefill, near-window recall, tool-call reliability, and calendar JSON correctness, tested in CI against a mock Ollama server
-- Tracked RAM, swap, memory pressure, and VRAM during every run, and added a guard that aborts a test before it starves the desktop
+- Tracked RAM, swap, memory pressure, and VRAM during every benchmark run
 - Connected Hermes to Discord, Mnemosyne memory, and the Odysseus web UI, and verified the gateway path end to end
 
 ## Architecture
@@ -31,14 +31,13 @@ This repository holds the parts that are safe to publish: architecture notes, be
 ```mermaid
 flowchart TD
     User["CLI or Discord"] --> Hermes["Hermes agent"]
-    Odysseus["Odysseus web UI"] --> Gateway["Hermes gateway"]
+    WebUI["Web UI"] --> Gateway["Hermes gateway"]
     Gateway --> Hermes
-    Hermes --> Memory["Mnemosyne memory"]
+    Hermes --> Memory["Mnemosyne memory (local Qdrant)"]
     Hermes --> Tools["Tools and skills"]
-    Hermes --> API["OpenAI-compatible API"]
-    API --> Ollama["Ollama"]
-    Ollama --> Models["Local open-weight models"]
-    Tools --> Services["Web, files, terminal, calendar"]
+    Hermes --> Hosted["Hosted inference (active daily)"]
+    Hermes -. "paused" .-> PolyStrata["PolyStrata HIP (Ornith 1.5 35B)"]
+    Tools --> Services["SearXNG, Crawl4AI, files, terminal, calendar"]
 ```
 
 Component roles and trust boundaries are in [docs/architecture.md](docs/architecture.md).
@@ -118,12 +117,12 @@ Decode speeds use q8_0 KV. Gemma's calendar case was synthetic, not the real-cal
 
 ### Late-November 2026 follow-up
 
-In late November 2026 I retired standalone Ollama and tested Inkling 2 Mini on llama.cpp Vulkan and Ornith 1.5 35B and Qwen3.6 35B on PolyStrata HIP. Tests covered a 14-turn synthetic Hermes agent suite and a 16-turn conversation rubric (`everyday-convo-v1`).
+In late November 2026 I retired standalone Ollama and tested Inkling 2 Mini on llama.cpp Vulkan, Qwen3.8 Flash Next Q2 on Strata, and Ornith 1.5 35B and Qwen3.6 35B on PolyStrata HIP. Tests covered a 14-turn synthetic Hermes agent suite and a 16-turn conversation rubric (`everyday-convo-v1`, rubric-graded by Gemini 4 Neon).
 
 | Model (runtime) | Everyday convo (0 to 100) | Median decode | Median turn | 14-turn Hermes factual |
 |---|---:|---:|---:|---:|
 | Ornith 1.5 35B-A3B Apex-I Compact (PolyStrata HIP) | 87.8 | 102.1 tok/s | 6.76 s | 12/14 (14/14 evidence) |
-| Qwen3.8 Flash Next Q2 | 84.0 | 21.7 tok/s | 33.43 s | Not run |
+| Qwen3.8 Flash Next Q2 (Strata) | 84.0 | 21.7 tok/s | 33.43 s | Not run |
 | Inkling 2 Mini UD-Q4_K_M (llama.cpp Vulkan) | 76.2 | 32.2 tok/s | 10.96 s | 12/14 upstream, 11/14 Unsloth |
 | Qwen3.6 35B-A3B UD-Q4_K_M (PolyStrata HIP) | 69.4 | 48.0 tok/s | 18.31 s | 9/14 (12/14 evidence) |
 
@@ -139,7 +138,6 @@ Ornith 1.5 35B on PolyStrata also passed a 96K-token retrieval check, recalling 
 | [`scripts/harness/calendar_checks.py`](scripts/harness/calendar_checks.py) | Google Calendar PATCH correctness against a fake event |
 | [`scripts/harness/prefill.py`](scripts/harness/prefill.py) | Cold prefill against prefix-cache reuse on a ~27K-token prompt |
 | [`scripts/harness/context_probe.py`](scripts/harness/context_probe.py) | Recall of three anchors in a ~115K-token prompt |
-| [`scripts/harness/memory_guard.py`](scripts/harness/memory_guard.py) | Aborts a run if RAM or memory pressure crosses a limit, and refuses to start while production has a model loaded |
 | [`tests/`](tests/) | Unit tests for the calendar rules and end-to-end runs of every script against a mock Ollama server |
 
 Usage is in [scripts/README.md](scripts/README.md). CI runs `shellcheck`, `ruff`, the tests, and a gitleaks secret scan on every push.

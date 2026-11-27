@@ -22,7 +22,7 @@ Requirements: Bash, `curl`, `jq`, a running Ollama server, and the model pulled 
 | `--num-ctx` | 8192 | Context allocation sent to Ollama |
 | `--think` | false | Thinking mode, `true` or `false` |
 | `--endpoint` | `http://127.0.0.1:11434` | Ollama base URL |
-| `--output` | `results/<timestamp>.csv` | CSV path |
+| `--output` | `results/raw/<timestamp>.csv` | CSV path |
 
 CSV columns: `run, timestamp_utc, model, num_ctx, prompt_tokens, decode_tokens, prompt_tok_s, decode_tok_s, total_seconds, load_seconds, think, prompt_seconds, decode_seconds`.
 
@@ -37,7 +37,7 @@ Notes from using it:
 
 ## harness/
 
-Python 3.11+ scripts used for the November 2026 tests. They use only the standard library and talk to a local Ollama instance on the given port. Each writes JSON to `$BENCH_OUT_DIR` (default `results/raw/`, which is git-ignored). Shared HTTP and `/proc` helpers live in `common.py`. VRAM is read from the amdgpu card with the most memory. Set `AMDGPU_CARD` (for example `card0`) to pick one.
+Python 3.11+ scripts preserved from the historical November 2026 Ollama tests (standalone Ollama has since been retired; local inference moved to PolyStrata and is paused while daily Hermes runs on hosted inference). They use only the standard library and talk to a local Ollama instance on the given port. Each writes JSON to `$BENCH_OUT_DIR` (default `results/raw/`, which is git-ignored). Shared HTTP and `/proc` helpers live in `common.py`. VRAM is read from the amdgpu card with the most memory. Set `AMDGPU_CARD` (for example `card0`) to pick one.
 
 | Script | Arguments | What it does |
 |---|---|---|
@@ -46,16 +46,14 @@ Python 3.11+ scripts used for the November 2026 tests. They use only the standar
 | `calendar_checks.py` | `MODEL PORT LABEL` | Four Google Calendar PATCH checks against a fake event |
 | `prefill.py` | `MODEL PORT THINK LABEL` | Fresh ~27K-token prompt, same prefix again, then a changed follow-up |
 | `context_probe.py` | `MODEL PORT LABEL` | Recall of three anchor codes spread across a ~115K-token prompt |
-| `memory_guard.py` | `LABEL COMMAND...` | Runs a command and kills it if RAM or memory pressure crosses a limit. Exits 3 if production has a model loaded, 2 if it stopped the run |
 
-Example, with a separate benchmark instance on port 11441 so production is never touched:
+Example, with a separate benchmark instance on port 11441:
 
 ```bash
 OLLAMA_HOST=127.0.0.1:11441 OLLAMA_MODELS=~/bench-models ollama serve &
-export BENCH_OUT_DIR=results/raw BENCH_OLLAMA=http://127.0.0.1:11441
+export BENCH_OUT_DIR=results/raw
 
-scripts/harness/memory_guard.py qwen-reliability \
-  python3 scripts/harness/reliability_openai.py \
+python3 scripts/harness/reliability_openai.py \
   'hf.co/unsloth/Qwen3.6-35B-A3B-GGUF:UD-Q4_K_M' 11441 false qwen-reliability
 ```
 

@@ -11,9 +11,9 @@ All numbers here come from one desktop and one Ollama install. Most cases ran on
 
 Two things changed at once. One DDR4 stick died, which took the host from 32 GB to 24 GB. I also use the PC for more day-to-day work now, so the browser, desktop, and games keep part of the 16 GB card busy. A model can no longer assume it has the whole GPU or a large pool of spare RAM for CPU-offloaded layers. See [Why the testing changed](#why-the-testing-changed).
 
-## Current production profile
+## Historical Ollama production profile (November 2026 baseline)
 
-Applied 2026-11-03 and confirmed against the live config on 2026-11-05.
+Applied 2026-11-03 and confirmed against the live Ollama config on 2026-11-05, before standalone Ollama was retired on 2026-11-24. Local inference moved to PolyStrata with Ornith 1.5 35B (currently paused), and daily Hermes runs on hosted inference.
 
 | Setting | Value |
 |---|---|
@@ -309,14 +309,14 @@ In the matched Inkling 2 Mini 32K runs (2,550 MiB fit target, Direct I/O, low re
 
 ### 16-turn everyday conversation suite (`everyday-convo-v1`)
 
-Each model ran 16 synthetic conversation turns and was scored from 0 to 100 across five axes: naturalness and voice, warmth and EQ, substance and nuance, pacing and conciseness, and adherence and continuity.
+Each model ran 16 synthetic conversation turns and was scored from 0 to 100 by Gemini 4 Neon as the LLM judge across five axes: naturalness and voice, warmth and EQ, substance and nuance, pacing and conciseness, and adherence and continuity.
 
-| Model | Overall (0 to 100) | Median decode (tok/s) | Median turn (s) | Avg words | Truncations |
+| Model (runtime) | Overall (0 to 100) | Median decode (tok/s) | Median turn (s) | Avg words | Truncations |
 |---|---:|---:|---:|---:|---:|
-| Ornith 1.5 35B-A3B Apex-I Compact (PolyStrata) | 87.8 | 102.05 | 6.76 | 268.5 | 0 |
-| Qwen3.8 Flash Next Q2 | 84.0 | 21.70 | 33.43 | 273.3 | 1 |
-| Inkling 2 Mini UD-Q4_K_M | 76.2 | 32.16 | 10.96 | 136.5 | 0 |
-| Qwen3.6 35B-A3B UD-Q4_K_M | 69.4 | 47.95 | 18.31 | 358.4 | 4 |
+| Ornith 1.5 35B-A3B Apex-I Compact (PolyStrata HIP) | 87.8 | 102.05 | 6.76 | 268.5 | 0 |
+| Qwen3.8 Flash Next Q2 (Strata) | 84.0 | 21.70 | 33.43 | 273.3 | 1 |
+| Inkling 2 Mini UD-Q4_K_M (llama.cpp Vulkan) | 76.2 | 32.16 | 10.96 | 136.5 | 0 |
+| Qwen3.6 35B-A3B UD-Q4_K_M (PolyStrata HIP) | 69.4 | 47.95 | 18.31 | 358.4 | 4 |
 
 ### 96K long-context retrieval (PolyStrata HIP)
 

@@ -216,20 +216,6 @@ class HarnessAgainstMockTest(unittest.TestCase):
         )
         self.assertEqual(result.returncode, 2)
 
-    @unittest.skipUnless(pathlib.Path("/proc/pressure/memory").exists(), "needs Linux PSI")
-    def test_memory_guard_runs_command_when_production_idle(self):
-        self.env.update(PROD_OLLAMA=f"http://127.0.0.1:{self.port}", BENCH_OLLAMA=f"http://127.0.0.1:{self.port}")
-        result = self.run_script(HARNESS / "memory_guard.py", "guard", sys.executable, "-c", "pass")
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIsNone(self.load("guard-guard.json")["reason"])
-
-    def test_memory_guard_exits_4_when_production_unreachable(self):
-        closed_port = free_port()
-        self.env.update(PROD_OLLAMA=f"http://127.0.0.1:{closed_port}", BENCH_OLLAMA=f"http://127.0.0.1:{self.port}")
-        result = self.run_script(HARNESS / "memory_guard.py", "guard-down", sys.executable, "-c", "pass", check=False)
-        self.assertEqual(result.returncode, 4)
-        self.assertIn("BLOCKED: production unreachable", result.stdout)
-
 
 class NegativePathUnitTests(unittest.TestCase):
     def test_parse_arguments_handles_malformed_and_non_dict_inputs(self):
