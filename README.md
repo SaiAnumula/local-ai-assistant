@@ -87,7 +87,7 @@ In fall 2026 one of my RAM sticks died, which dropped the machine from 32 GB to 
 That changed how I test:
 
 - Fit is now a test of its own. A model has to load at the target context under the same systemd memory limits as production, with my normal desktop running.
-- Every benchmark records available RAM, swap traffic, memory pressure, and VRAM use, and a guard script aborts runs that push the host too far.
+- Every benchmark records available RAM, swap traffic, memory pressure, and VRAM use.
 - I moved KV cache from f16 to q8_0 and tested smaller models (9B to 14B) that fit entirely on the GPU.
 - Speed alone no longer decides. The November tests run inside the real agent and score iterations, unnecessary actions, and whether the model stops when it should.
 

@@ -199,7 +199,7 @@ I backed up the Hermes config and the Ollama systemd unit, then switched product
 
 The 512-token result matters for agent use: with `medium` reasoning, a tight output cap can end a turn with no visible answer at all.
 
-Production now runs the 64K profile in the [current production profile](#current-production-profile) table. Fit telemetry is in [`deployment-fit.json`](../results/2026-11-03-24gb/deployment-fit.json).
+That November 2026 run deployed the 64K profile in the [historical Ollama production profile](#historical-ollama-production-profile-november-2026-baseline) table. Fit telemetry is in [`deployment-fit.json`](../results/2026-11-03-24gb/deployment-fit.json).
 
 ### Round 4: dense models in the Hermes loop
 
