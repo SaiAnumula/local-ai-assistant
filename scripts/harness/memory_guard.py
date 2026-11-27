@@ -13,8 +13,8 @@ The production instance is only read, never changed.
 
 Usage: memory_guard.py LABEL COMMAND [ARGS...]
   Env: PROD_OLLAMA and BENCH_OLLAMA (base URLs), BENCH_OUT_DIR (default results/raw).
-  Writes $BENCH_OUT_DIR/LABEL-guard.json. Exits 3 if production is busy, 2 if the guard
-  stopped the run, otherwise with COMMAND's exit code.
+  Writes $BENCH_OUT_DIR/LABEL-guard.json. Exits 4 if production is unreachable, 3 if
+  production is busy, 2 if the guard stopped the run, otherwise with COMMAND's exit code.
 """
 
 from __future__ import annotations
@@ -72,7 +72,12 @@ def main() -> None:
         sys.exit(__doc__)
     label, command = sys.argv[1], sys.argv[2:]
 
-    if get_json(f"{PROD}/api/ps", timeout=3).get("models"):
+    try:
+        prod_models = get_json(f"{PROD}/api/ps", timeout=3).get("models")
+    except Exception:
+        print("BLOCKED: production unreachable", flush=True)
+        sys.exit(4)
+    if prod_models:
         print("BLOCKED: production model still resident", flush=True)
         sys.exit(3)
 
@@ -82,39 +87,43 @@ def main() -> None:
     high_psi = 0
     reason = None
 
-    while process.poll() is None:
-        meminfo = read_meminfo()
-        vmstat = read_vmstat()
-        pressure = memory_pressure()
-        high_psi = high_psi + 1 if psi_avg10(pressure) > PSI_LIMIT else 0
+    try:
+        while process.poll() is None:
+            meminfo = read_meminfo()
+            vmstat = read_vmstat()
+            pressure = memory_pressure()
+            high_psi = high_psi + 1 if psi_avg10(pressure) > PSI_LIMIT else 0
 
-        row = {
-            "time": time.time(),
-            "available_kib": meminfo["MemAvailable"],
-            "swap_free_kib": meminfo["SwapFree"],
-            "pswpin": vmstat["pswpin"],
-            "pswpout": vmstat["pswpout"],
-            "psi": pressure,
-            "vram_used": vram_used_bytes(),
-        }
-        try:
-            row["models"] = get_json(f"{BENCH}/api/ps", timeout=1).get("models")
-        except Exception:
-            pass
-        samples.append(row)
+            row = {
+                "time": time.time(),
+                "available_kib": meminfo["MemAvailable"],
+                "swap_free_kib": meminfo["SwapFree"],
+                "pswpin": vmstat["pswpin"],
+                "pswpout": vmstat["pswpout"],
+                "psi": pressure,
+                "vram_used": vram_used_bytes(),
+            }
+            try:
+                row["models"] = get_json(f"{BENCH}/api/ps", timeout=1).get("models")
+            except Exception:
+                pass
+            samples.append(row)
 
-        if meminfo["MemAvailable"] < MIN_AVAILABLE_KIB:
-            reason = "available RAM below 6.25 GiB"
-        elif high_psi >= PSI_SAMPLES:
-            reason = "memory PSI avg10 above 15 for 20 seconds"
-        elif time.monotonic() - start > MAX_SECONDS:
-            reason = "40 minute cap"
+            if meminfo["MemAvailable"] < MIN_AVAILABLE_KIB:
+                reason = "available RAM below 6.25 GiB"
+            elif high_psi >= PSI_SAMPLES:
+                reason = "memory PSI avg10 above 15 for 20 seconds"
+            elif time.monotonic() - start > MAX_SECONDS:
+                reason = "40 minute cap"
 
-        if reason:
+            if reason:
+                stop(process)
+                unload_benchmark_models()
+                break
+            time.sleep(INTERVAL)
+    finally:
+        if process.poll() is None:
             stop(process)
-            unload_benchmark_models()
-            break
-        time.sleep(INTERVAL)
 
     exit_code = process.wait()
     write_json(

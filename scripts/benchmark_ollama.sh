@@ -15,7 +15,7 @@ Options:
   --num-ctx NUMBER    Context allocation passed to Ollama (default: 8192)
   --think BOOL        Thinking mode: true or false (default: false)
   --endpoint URL      Ollama base URL (default: http://127.0.0.1:11434)
-  --output FILE       CSV output path (default: results/<timestamp>.csv)
+  --output FILE       CSV output path (default: results/raw/<timestamp>.csv)
   -h, --help          Show this help
 
 The script records timing and token counts, not generated response text.
@@ -93,7 +93,7 @@ fi
 endpoint="${endpoint%/}"
 timestamp="$(date -u +'%Y%m%dT%H%M%SZ')"
 if [[ -z "$output" ]]; then
-  output="results/${timestamp}.csv"
+  output="results/raw/${timestamp}.csv"
 fi
 mkdir -p "$(dirname "$output")"
 

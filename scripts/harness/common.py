@@ -51,6 +51,17 @@ def short_error(error: Exception, limit: int = 150) -> str:
     return f"{type(error).__name__}: {str(error)[:limit]}"
 
 
+def parse_arguments(raw: Any) -> dict[str, Any]:
+    """Parse tool-call arguments into a dict, returning {} on malformed or non-dict values."""
+    if isinstance(raw, str):
+        try:
+            parsed = json.loads(raw)
+        except ValueError:
+            return {}
+        return parsed if isinstance(parsed, dict) else {}
+    return raw if isinstance(raw, dict) else {}
+
+
 def read_meminfo() -> dict[str, int]:
     """Parse /proc/meminfo into {field: KiB}."""
     values = {}

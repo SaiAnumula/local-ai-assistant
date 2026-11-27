@@ -19,7 +19,7 @@ import json
 import time
 from typing import Any
 
-from common import final_answer, get_json, ollama_url, output_dir, post_json, short_error, write_json
+from common import final_answer, get_json, ollama_url, output_dir, parse_arguments, post_json, short_error, write_json
 
 MAX_TURNS = 6
 RELEASE_URL = "https://api.github.com/repos/ollama/ollama/releases/latest"
@@ -171,15 +171,6 @@ def fetch_release() -> dict[str, Any]:
     result = {key: release.get(key) for key in ("tag_name", "published_at", "html_url")}
     result["fetched_at_utc"] = datetime.datetime.now(datetime.UTC).isoformat()
     return result
-
-
-def parse_arguments(raw: Any) -> dict:
-    if isinstance(raw, str):
-        try:
-            return json.loads(raw)
-        except ValueError:
-            return {}
-    return raw or {}
 
 
 def score(name: str, passed: bool, final: str, live_tag: str | None, live_unavailable: bool) -> bool:

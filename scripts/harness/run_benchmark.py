@@ -38,6 +38,12 @@ def sample(port: str) -> dict:
     return row
 
 
+def normalize_exit_code(returncode: int | None) -> int:
+    if returncode is None:
+        return 1
+    return 128 + abs(returncode) if returncode < 0 else returncode
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("model")
@@ -66,13 +72,16 @@ def main() -> None:
     ]
     process = subprocess.Popen(command)
     samples = []
-    while process.poll() is None:
-        samples.append(sample(args.port))
-        time.sleep(1)
+    try:
+        while process.poll() is None:
+            samples.append(sample(args.port))
+            time.sleep(1)
+    finally:
+        write_json(out / f"{args.label}-telemetry.json", samples)
 
-    write_json(out / f"{args.label}-telemetry.json", samples)
-    print("benchmark_exit", process.returncode, "telemetry_samples", len(samples), flush=True)
-    sys.exit(process.returncode)
+    exit_code = normalize_exit_code(process.returncode)
+    print("benchmark_exit", exit_code, "telemetry_samples", len(samples), flush=True)
+    sys.exit(exit_code)
 
 
 if __name__ == "__main__":

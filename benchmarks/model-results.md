@@ -289,6 +289,39 @@ On 2026-10-05 I ran the Strata inference engine on HIP (gfx1201) with a Qwen3.8-
 - The stable configuration (depth 2, serialized prefill) ran at 47.2 tok/s chat, 47.1 tok/s coding, 42.6 tok/s long-prompt decode, and 752.6 tok/s prefill on an 18.8K-token prompt.
 - In a blind comparison on 12 matched prompts, Strata and Qwen3.8 27B each won 4 and tied 4. Average scores were 7.42 and 7.84. I kept Qwen3.8 27B on Ollama.
 
+## Late-November 2026: PolyStrata, Inkling 2 Mini, and conversation benchmarks
+
+Between 2026-11-22 and 2026-11-24 I retired standalone Ollama, reclaiming about 171 GiB, and tested Inkling 2 Mini on llama.cpp Vulkan alongside Ornith 1.5 35B and Qwen3.6 35B on PolyStrata HIP. All runs used the 24 GB RAM and RX 9070 (16 GB VRAM) desktop under the 6 GiB soft and 7 GiB hard cgroup memory limits. The local PolyStrata setup with Ornith 1.5 35B is paused, and daily Hermes runs on hosted inference.
+
+### 14-turn synthetic Hermes agent suite (32K context)
+
+All runs used a read-only 14-turn synthetic Hermes fixture suite with q8_0 KV cache.
+
+| Model | Runtime | Factual answers | Required evidence | Full passes | Workflow passes | Unavailable fixture calls | Median turn (s) |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Ornith 1.5 35B-A3B Apex-I Compact | PolyStrata HIP | 12/14 | 14/14 | 4/14 | 5/14 | 33 | 7.85 |
+| Ornith 1.5 35B-A3B Apex-I Compact (`pi-in-hermes`) | PolyStrata HIP | 13/14 | 14/14 | 4/14 | 4/14 | 40 | 9.03 |
+| Qwen3.6 35B-A3B UD-Q4_K_M | PolyStrata HIP | 9/14 | 12/14 | 5/14 | 6/14 | 14 | 16.29 |
+| Inkling 2 Mini UD-Q4_K_M | llama.cpp Vulkan `b12648` (upstream) | 12/14 | 12/14 | 1/14 | Not recorded | 41 | 25.00 |
+| Inkling 2 Mini UD-Q4_K_M | llama.cpp Vulkan `b12649` (Unsloth) | 11/14 | 10/14 | 1/14 | Not recorded | 39 | 21.72 |
+
+In the matched Inkling 2 Mini 32K runs (2,550 MiB fit target, Direct I/O, low reasoning), upstream `b12648` and Unsloth `b12649` both finished 14 of 14 turns with zero truncations. Median decode was 25.14 tok/s on upstream and 25.82 tok/s on Unsloth. Prompt processing was 58.77 tok/s and 58.00 tok/s, and both builds allocated 650.25 MiB of GPU Q8_0 KV buffers.
+
+### 16-turn everyday conversation suite (`everyday-convo-v1`)
+
+Each model ran 16 synthetic conversation turns and was scored from 0 to 100 across five axes: naturalness and voice, warmth and EQ, substance and nuance, pacing and conciseness, and adherence and continuity.
+
+| Model | Overall (0 to 100) | Median decode (tok/s) | Median turn (s) | Avg words | Truncations |
+|---|---:|---:|---:|---:|---:|
+| Ornith 1.5 35B-A3B Apex-I Compact (PolyStrata) | 87.8 | 102.05 | 6.76 | 268.5 | 0 |
+| Qwen3.8 Flash Next Q2 | 84.0 | 21.70 | 33.43 | 273.3 | 1 |
+| Inkling 2 Mini UD-Q4_K_M | 76.2 | 32.16 | 10.96 | 136.5 | 0 |
+| Qwen3.6 35B-A3B UD-Q4_K_M | 69.4 | 47.95 | 18.31 | 358.4 | 4 |
+
+### 96K long-context retrieval (PolyStrata HIP)
+
+`ornith-1.5-35b-a3b-apex-i-compact` recalled 5 of 5 synthetic anchors at 96,244 prompt tokens, taking 84.4 s to first token and 88.6 s total (`finish_reason: stop`).
+
 ## What I took from this
 
 - Decode speed does not predict agent quality. The fastest model in round 1 failed half of round 2.

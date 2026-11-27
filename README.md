@@ -2,21 +2,21 @@
 
 # Local-first AI assistant
 
-### Hermes · Ollama · open-weight models · Linux
+### Hermes · PolyStrata · Ollama (baseline) · open-weight models · Linux
 
 [![CI](https://github.com/SaiAnumula/local-ai-assistant/actions/workflows/ci.yml/badge.svg)](https://github.com/SaiAnumula/local-ai-assistant/actions/workflows/ci.yml)
-![Status](https://img.shields.io/badge/status-on%20hold%20(RAM)-f59e0b?style=flat-square)
+![Status](https://img.shields.io/badge/status-paused%20(PolyStrata)-f59e0b?style=flat-square)
 ![Platform](https://img.shields.io/badge/platform-Linux-FCC624?style=flat-square&logo=linux&logoColor=black)
-![Runtime](https://img.shields.io/badge/runtime-Ollama-000000?style=flat-square)
+![Runtime](https://img.shields.io/badge/runtime-PolyStrata%20%2F%20Ollama-000000?style=flat-square)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
 
 </div>
 
-I run a personal assistant on my own desktop with [Hermes](https://github.com/nousresearch/hermes-agent) as the agent and Ollama serving open-weight models. It handles calendar changes, service checks, web lookups, and file tasks, and I reach it from the terminal, Discord, or a web UI. Model inference stays on my machine.
+I run a personal assistant on my own desktop with [Hermes](https://github.com/nousresearch/hermes-agent) as the agent and local open-weight models. It handles calendar changes, service checks, web lookups, and file tasks, and I reach it from the terminal, Discord, or a web UI.
 
 This repository holds the parts that are safe to publish: architecture notes, benchmark tooling, test harnesses, raw results, and what I learned choosing and tuning models on consumer hardware.
 
-> **Status (2026-11-21): Local inference is on hold.** After removing a failed RAM stick and lowering memory clock speeds to keep the desktop stable, local Ollama benchmarking and inference are paused until the RAM is replaced. Everything from the earlier 32 GB and 24 GB local runs stays documented below as the baseline, and the [Current daily setup](#current-daily-setup-while-local-inference-is-on-hold) section shows how Hermes runs right now.
+> **Status (2026-11-26).** I retired standalone Ollama on 2026-11-24 and moved the local stack to PolyStrata with Ornith 1.5 35B. That local PolyStrata setup is paused, so Hermes runs on hosted inference for daily use. The earlier Ollama baseline and the late-November PolyStrata and Inkling benchmarks are both documented below.
 
 ## Highlights
 
@@ -58,18 +58,18 @@ Confirmed against the live local Ollama install on 2026-11-05, before local infe
 | Interfaces | CLI, Discord gateway, Odysseus web UI through the Hermes gateway |
 | Memory | Mnemosyne, with a daily ingest and consolidation job |
 
-## Current daily setup (while local inference is on hold)
+## Current daily setup
 
-Confirmed on 2026-11-21. Ollama is offline while desktop memory is degraded and underclocked, so Hermes runs on hosted inference with local search, extraction, and memory services still running on the PC.
+Confirmed on 2026-11-26. I uninstalled standalone Ollama on 2026-11-24, reclaiming about 171 GiB, and moved the local runtime to PolyStrata with Ornith 1.5 35B. That local setup is paused, so Hermes uses hosted inference while search, extraction, and memory still run on the PC.
 
 | Layer | Configuration |
 |---|---|
-| Agent | Hermes (backend + multiplexed Discord gateway) on CachyOS |
-| Primary inference | OpenCode Go (`glm-5.3-flash`) |
-| Fallback provider | OpenRouter (`deepseek/deepseek-v4.1-flash`) |
+| Agent | Hermes (backend and multiplexed Discord gateway) on CachyOS |
+| Local inference (paused) | PolyStrata (HIP) with Ornith 1.5 35B-A3B Apex-I Compact on the RX 9070 and 24 GB desktop |
+| Daily hosted inference | OpenCode Go (`glm-5.3-flash`) with OpenRouter (`deepseek/deepseek-v4.1-flash`) fallback |
 | Research sub-profile | Sandboxed Gemma profile (`gemini-4-hydrogen-high`) for public web sweeps |
-| Web search & extract | Self-hosted SearXNG and Crawl4AI containers on loopback |
-| Memory | Mnemosyne backed by local Qdrant (local LLM reflection disabled while Ollama is off) |
+| Web search and extract | Self-hosted SearXNG and Crawl4AI containers on loopback |
+| Memory | Mnemosyne backed by local Qdrant |
 | Interfaces | CLI, Discord gateway, private web dashboard over Tailscale |
 
 ## Hardware
@@ -116,18 +116,30 @@ Round 2 reversed round 1. Ornith decodes more than twice as fast as Qwen, but in
 
 Decode speeds use q8_0 KV. Gemma's calendar case was synthetic, not the real-calendar audit. Each case ran once, so these are directional. Full tables, failure details, and the earlier 32 GB results are in [benchmarks/model-results.md](benchmarks/model-results.md). Raw CSV and JSON are in [results/2026-11-03-24gb/](results/2026-11-03-24gb/).
 
+### Late-November 2026 follow-up
+
+In late November 2026 I retired standalone Ollama and tested Inkling 2 Mini on llama.cpp Vulkan and Ornith 1.5 35B and Qwen3.6 35B on PolyStrata HIP. Tests covered a 14-turn synthetic Hermes agent suite and a 16-turn conversation rubric (`everyday-convo-v1`).
+
+| Model (runtime) | Everyday convo (0 to 100) | Median decode | Median turn | 14-turn Hermes factual |
+|---|---:|---:|---:|---:|
+| Ornith 1.5 35B-A3B Apex-I Compact (PolyStrata HIP) | 87.8 | 102.1 tok/s | 6.76 s | 12/14 (14/14 evidence) |
+| Qwen3.8 Flash Next Q2 | 84.0 | 21.7 tok/s | 33.43 s | Not run |
+| Inkling 2 Mini UD-Q4_K_M (llama.cpp Vulkan) | 76.2 | 32.2 tok/s | 10.96 s | 12/14 upstream, 11/14 Unsloth |
+| Qwen3.6 35B-A3B UD-Q4_K_M (PolyStrata HIP) | 69.4 | 48.0 tok/s | 18.31 s | 9/14 (12/14 evidence) |
+
+Ornith 1.5 35B on PolyStrata also passed a 96K-token retrieval check, recalling 5 of 5 anchors at 96,244 prompt tokens with an 84.4 s time to first token. Full tables are in [benchmarks/model-results.md](benchmarks/model-results.md#late-november-2026-polystrata-inkling-2-mini-and-conversation-benchmarks).
+
 ## Tooling
 
 | Path | Purpose |
 |---|---|
 | [`scripts/benchmark_ollama.sh`](scripts/benchmark_ollama.sh) | Fixed-prompt decode and prefill benchmark with a CSV output. Seed, temperature, thinking mode, and output cap are fixed |
 | [`scripts/harness/run_benchmark.py`](scripts/harness/run_benchmark.py) | Runs the benchmark while sampling RAM, swap, memory pressure, and VRAM every second |
-| [`scripts/harness/reliability_openai.py`](scripts/harness/reliability_openai.py) | Five-case tool reliability suite with simulated helpers |
+| [`scripts/harness/reliability_openai.py`](scripts/harness/reliability_openai.py) | Five-case synthetic tool reliability suite (plus the in-agent calendar audit = six cases in round 2) |
 | [`scripts/harness/calendar_checks.py`](scripts/harness/calendar_checks.py) | Google Calendar PATCH correctness against a fake event |
 | [`scripts/harness/prefill.py`](scripts/harness/prefill.py) | Cold prefill against prefix-cache reuse on a ~27K-token prompt |
 | [`scripts/harness/context_probe.py`](scripts/harness/context_probe.py) | Recall of three anchors in a ~115K-token prompt |
 | [`scripts/harness/memory_guard.py`](scripts/harness/memory_guard.py) | Aborts a run if RAM or memory pressure crosses a limit, and refuses to start while production has a model loaded |
-
 | [`tests/`](tests/) | Unit tests for the calendar rules and end-to-end runs of every script against a mock Ollama server |
 
 Usage is in [scripts/README.md](scripts/README.md). CI runs `shellcheck`, `ruff`, the tests, and a gitleaks secret scan on every push.

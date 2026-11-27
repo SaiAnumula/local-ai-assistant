@@ -26,7 +26,7 @@ import time
 from typing import Any
 from zoneinfo import ZoneInfo
 
-from common import final_answer, ollama_url, output_dir, post_json, short_error, write_json
+from common import final_answer, ollama_url, output_dir, parse_arguments, post_json, short_error, write_json
 
 ZONE = "America/Indiana/Indianapolis"
 EVENT = "a1b2c3d4e5f6"
@@ -266,9 +266,7 @@ class Runner:
                 for call in calls:
                     function = call.get("function", {})
                     action = function.get("name")
-                    args = function.get("arguments", {})
-                    if isinstance(args, str):
-                        args = json.loads(args)
+                    args = parse_arguments(function.get("arguments"))
                     sequence.append(action)
                     if confirmed:
                         extra.append(action)
@@ -293,7 +291,9 @@ class Runner:
                                 response = {"error": "invalid_patch", "checks": check}
                     else:
                         extra.append("unsupported-action")
-                    messages.append({"role": "tool", "tool_call_id": call["id"], "content": json.dumps(response)})
+                    messages.append(
+                        {"role": "tool", "tool_call_id": call.get("id", ""), "content": json.dumps(response)}
+                    )
 
                 if extra:
                     break

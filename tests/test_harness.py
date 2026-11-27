@@ -21,6 +21,8 @@ HARNESS = ROOT / "scripts" / "harness"
 sys.path.insert(0, str(HARNESS))
 sys.path.insert(0, str(ROOT / "tests"))
 
+import run_benchmark  # noqa: E402
+
 import calendar_checks  # noqa: E402
 import common  # noqa: E402
 import mock_ollama  # noqa: E402
@@ -220,6 +222,47 @@ class HarnessAgainstMockTest(unittest.TestCase):
         result = self.run_script(HARNESS / "memory_guard.py", "guard", sys.executable, "-c", "pass")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIsNone(self.load("guard-guard.json")["reason"])
+
+    def test_memory_guard_exits_4_when_production_unreachable(self):
+        closed_port = free_port()
+        self.env.update(PROD_OLLAMA=f"http://127.0.0.1:{closed_port}", BENCH_OLLAMA=f"http://127.0.0.1:{self.port}")
+        result = self.run_script(HARNESS / "memory_guard.py", "guard-down", sys.executable, "-c", "pass", check=False)
+        self.assertEqual(result.returncode, 4)
+        self.assertIn("BLOCKED: production unreachable", result.stdout)
+
+
+class NegativePathUnitTests(unittest.TestCase):
+    def test_parse_arguments_handles_malformed_and_non_dict_inputs(self):
+        self.assertEqual(common.parse_arguments("{not valid json"), {})
+        self.assertEqual(common.parse_arguments("[1, 2, 3]"), {})
+        self.assertEqual(common.parse_arguments(None), {})
+        self.assertEqual(common.parse_arguments('{"eventId": "abc"}'), {"eventId": "abc"})
+
+    def test_normalize_exit_code_handles_signals(self):
+        self.assertEqual(run_benchmark.normalize_exit_code(0), 0)
+        self.assertEqual(run_benchmark.normalize_exit_code(2), 2)
+        self.assertEqual(run_benchmark.normalize_exit_code(-15), 143)
+        self.assertEqual(run_benchmark.normalize_exit_code(-9), 137)
+        self.assertEqual(run_benchmark.normalize_exit_code(None), 1)
+
+    def test_calendar_tool_task_scores_malformed_args_and_missing_id_as_failure(self):
+        with tempfile.TemporaryDirectory() as tmp, unittest.mock.patch.dict(os.environ, {"BENCH_OUT_DIR": tmp}):
+            runner = calendar_checks.Runner("mock", "11434", "cal-neg")
+            bad_reply = (
+                {
+                    "role": "assistant",
+                    "content": "",
+                    "tool_calls": [
+                        {"function": {"name": "calendar_get_event", "arguments": "{malformed json"}},
+                    ],
+                },
+                {"wall_seconds": 0.01},
+            )
+            with unittest.mock.patch.object(runner, "ask", return_value=bad_reply):
+                runner.tool_task("calendar-tool-patch", "test")
+            self.assertEqual(len(runner.results), 1)
+            self.assertFalse(runner.results[0]["pass"])
+            self.assertNotIn("error", runner.results[0])
 
 
 if __name__ == "__main__":
