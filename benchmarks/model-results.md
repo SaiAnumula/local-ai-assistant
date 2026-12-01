@@ -1,5 +1,7 @@
 # Model evaluation notes
 
+[Run the benchmarks](README.md) or read the [late-November Bonsai and Inkling results](../results/2026-11-29-local-models/).
+
 All numbers here come from one desktop and one Ollama install. Most cases ran once per model and mode, so treat them as directional evidence, not a leaderboard. Raw data for the November 2026 work is in [`results/2026-11-03-24gb/`](../results/2026-11-03-24gb/).
 
 ## Hardware timeline

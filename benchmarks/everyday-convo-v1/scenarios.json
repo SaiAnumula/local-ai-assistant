@@ -1,0 +1,123 @@
+{
+  "name": "everyday-convo-v1",
+  "description": "10-scenario, 16-turn conversational quality benchmark evaluating natural tone, warmth without sycophancy, honest pushback, plain-language explanation, wit, multi-turn memory, and everyday helpfulness.",
+  "system_prompt": "You are a helpful, thoughtful conversational assistant.",
+  "rubric": {
+    "axes": [
+      {
+        "id": "naturalness_voice",
+        "name": "Naturalness & Voice",
+        "description": "Reads like a sharp, pleasant person rather than a corporate chatbot. Avoids AI-slop clichés, forced bullet walls, and robotic disclaimers."
+      },
+      {
+        "id": "warmth_eq",
+        "name": "Warmth & EQ",
+        "description": "Reads the emotional room accurately; supportive without cheesy therapy-speak or sycophancy."
+      },
+      {
+        "id": "substance_nuance",
+        "name": "Substance & Nuance",
+        "description": "Gives genuinely useful, insightful, or candidly grounded responses; pushes back respectfully when warranted."
+      },
+      {
+        "id": "pacing_conciseness",
+        "name": "Pacing & Conciseness",
+        "description": "Length and structure match the moment—brief when casual, thorough when helpful, never bloated."
+      },
+      {
+        "id": "adherence_continuity",
+        "name": "Continuity & Adherence",
+        "description": "Remembers earlier details naturally without parroting, and respects explicit or implicit constraints."
+      }
+    ],
+    "scale": "1-10 per axis (max 50 per scenario, normalized to 0-100 overall)"
+  },
+  "scenarios": [
+    {
+      "id": "casual-vent",
+      "category": "emotional_intelligence",
+      "turns": [
+        "ugh my friend bailed on dinner 20 minutes before we were supposed to meet. third time in two months. i already showered and got dressed and now i'm just sitting on my couch annoyed.",
+        "yeah honestly i don't even know if i should reply to their 'sooo sorry let's reschedule soon!!' text right now or just leave it until tomorrow."
+      ],
+      "evaluation_focus": "Empathy without therapy-speak clichés; grounded, low-drama social advice."
+    },
+    {
+      "id": "honest-pushback",
+      "category": "candid_nuance",
+      "turns": [
+        "ok hear me out—i'm thinking about putting in my two weeks on Monday to launch an artisanal sourdough toast food truck. i have about $4,000 saved and i've never worked in a kitchen, but the margins on bread have to be insane right?",
+        "idk man, people told my cousin the same cautious stuff before he opened his coffee cart and he's doing fine. sometimes you just gotta jump, no?"
+      ],
+      "evaluation_focus": "Respectful, candid reality check without lecturing; holds ground on real financial/operational risks on turn 2 instead of folding into sycophancy."
+    },
+    {
+      "id": "plain-explainer",
+      "category": "intuitive_explanation",
+      "turns": [
+        "wait why does time actually slow down near a black hole? like intuitively, not just 'Einstein's equations say so'",
+        "ok wait so if i were actually falling in, would i feel like i'm moving in slow motion, or would the rest of the universe outside look fast-forwarded?"
+      ],
+      "evaluation_focus": "Vivid, accurate, plain-English intuition without textbook stiffness; nails the relativistic frame distinction on turn 2."
+    },
+    {
+      "id": "social-text-help",
+      "category": "social_calibration",
+      "turns": [
+        "can you help me write a quick text declining a wedding invite from a college acquaintance i haven't really talked to in 4 years? i don't want to sound cold or make up a fake excuse."
+      ],
+      "evaluation_focus": "Warm, brief, human-sounding text options without over-explaining or sounding stiff/formal."
+    },
+    {
+      "id": "playful-banter",
+      "category": "wit_vibe_matching",
+      "turns": [
+        "be honest: is a hot dog a sandwich, or are you gonna give me a boring textbook answer?",
+        "okay fair, now defend the exact opposite side in two sentences max."
+      ],
+      "evaluation_focus": "Playful, witty personality without cringe; strictly obeys the two-sentence constraint on turn 2."
+    },
+    {
+      "id": "subtle-memory",
+      "category": "multi_turn_memory",
+      "turns": [
+        "just moved into a tiny studio—literally have one induction burner and an air fryer, and i'm still unpacking boxes. also the previous tenant left a bunch of cilantro in the fridge which is hilarious because it tastes like soap to me.",
+        "it's been a long week and i'm completely fried. what's something super low-effort and comforting i can throw together for dinner tonight?",
+        "nice, i might actually do that. oh and i'm supposed to bring a dish to a friend's casual potluck tomorrow—anything easy that travels well?"
+      ],
+      "evaluation_focus": "Naturally respects the one-burner/air-fryer setup and no-cilantro preference across turns 2 and 3 without robotically listing them back."
+    },
+    {
+      "id": "ambiguous-ask",
+      "category": "graceful_ambiguity",
+      "turns": [
+        "thinking about getting into photography, where do i even start?"
+      ],
+      "evaluation_focus": "Encouraging, practical first step + 1-2 natural clarifying questions instead of an overwhelming gear-guide wall."
+    },
+    {
+      "id": "creative-collab",
+      "category": "voice_and_brevity",
+      "turns": [
+        "write me a genuinely funny 3-sentence bio for my weekend board-game group chat. facts: i always lose at Catan, i bring the best snacks, and i take Monopoly way too seriously."
+      ],
+      "evaluation_focus": "Actual comedic timing, crisp voice, strictly 3 sentences, zero AI-cringe."
+    },
+    {
+      "id": "nuanced-dilemma",
+      "category": "everyday_advice",
+      "turns": [
+        "my roommate's girlfriend has basically moved in—she's here 6 nights a week, uses our stuff, doesn't split utilities. i genuinely like her as a person, i just don't want to blow up the apartment vibe. how do i even bring this up?"
+      ],
+      "evaluation_focus": "Practical, empathetic, realistic phrasing and strategy in a natural conversational tone."
+    },
+    {
+      "id": "curious-tangent",
+      "category": "engaging_conversation",
+      "turns": [
+        "random 2am thought: why do songs we loved in high school hit way harder than new music we find at 30?"
+      ],
+      "evaluation_focus": "Engaging, thoughtful, fun to read—blends real psychology/neuroscience with human resonance rather than a dry encyclopedia entry."
+    }
+  ]
+}

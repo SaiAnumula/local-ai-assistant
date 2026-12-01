@@ -4,6 +4,7 @@ These folders contain selected benchmark data. Each dated folder has a README th
 
 | Folder | Hardware | Contents |
 |---|---|---|
+| [`2026-11-29-local-models/`](2026-11-29-local-models/) | i5-13600KF, RX 9070 16 GB, 24 GB DDR4 | Bonsai and Inkling conversation, workflow, MTP, and context measurements |
 | [`2026-11-03-24gb/`](2026-11-03-24gb/) | i5-13600KF, RX 9070 16 GB, 24 GB DDR4 | Throughput, synthetic checks, Hermes agent results, production fit, and sanitized resource samples |
 
 The harness writes new runs to `results/raw/`. Git ignores that folder until results have been reviewed.

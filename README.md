@@ -14,9 +14,15 @@
 
 I run a personal assistant on my own desktop with [Hermes](https://github.com/nousresearch/hermes-agent) as the agent and local open-weight models. It handles calendar changes, service checks, web lookups, and file tasks, and I reach it from the terminal, Discord, or a web UI.
 
-This repository holds the parts that are safe to publish: architecture notes, benchmark tooling, test harnesses, raw results, and what I learned choosing and tuning models on consumer hardware.
+This repo documents the assistant and the tests I use to choose models for it. It includes runnable benchmarks, published measurements, and notes on what fit on a 16 GB GPU.
 
 > **Status (2026-11-26).** I retired standalone Ollama on 2026-11-24 and moved the local stack to PolyStrata with Ornith 1.5 35B. That local PolyStrata setup is paused, so Hermes runs on hosted inference for daily use. The earlier Ollama baseline and the late-November PolyStrata and Inkling benchmarks are both documented below.
+
+## Model testing
+
+- [Run the benchmarks](benchmarks/) for conversation quality, Hermes tool use, and Ollama performance.
+- [Read the latest results](results/2026-11-29-local-models/) for Bonsai 2.5 and Inkling 2 Mini.
+- [Compare earlier runs](benchmarks/model-results.md), including the 24 GB Ollama baseline and the late-November conversation scores.
 
 ## Highlights
 

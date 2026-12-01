@@ -35,6 +35,9 @@ jobs:
       - name: Tests against mock Ollama
         run: python -m unittest discover -s tests -v
 
+      - name: Hermes fixture and scoring checks
+        run: python benchmarks/hermes-readonly/run.py --self-test
+
   secret-scan:
     runs-on: ubuntu-latest
     steps:
