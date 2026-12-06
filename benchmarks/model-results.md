@@ -1,6 +1,6 @@
 # Model evaluation notes
 
-[Run the benchmarks](README.md) or read the [late-November Bonsai and Inkling results](../results/2026-11-29-local-models/).
+[Run the benchmarks](README.md), read the [December Qwen4 results](../results/2026-12-04-qwen4/), or read the [late-November Bonsai and Inkling results](../results/2026-11-29-local-models/).
 
 All numbers here come from one desktop and one Ollama install. Most cases ran once per model and mode, so treat them as directional evidence, not a leaderboard. Raw data for the November 2026 work is in [`results/2026-11-03-24gb/`](../results/2026-11-03-24gb/).
 
@@ -323,6 +323,42 @@ Each model ran 16 synthetic conversation turns and was scored from 0 to 100 by G
 ### 96K long-context retrieval (PolyStrata HIP)
 
 `ornith-1.5-35b-a3b-apex-i-compact` recalled 5 of 5 synthetic anchors at 96,244 prompt tokens, taking 84.4 s to first token and 88.6 s total (`finish_reason: stop`).
+
+## December 2026: Qwen4 35B-A3B IQ4_XS at 128K
+
+On 2026-12-04 I tested Unsloth `Qwen4-35B-A3B-UD-IQ4_XS` on upstream llama.cpp Vulkan (`b12969`) at 131,072 context on the 24 GB RAM and RX 9070 desktop. Explicit placement (`--n-cpu-moe` with `--fit off` and `--override-tensor per_layer_token_embd=CPU`) controlled VRAM headroom.
+
+### MTP depth screening at 128K
+
+Three runs per configuration with a 256-token output cap.
+
+| Configuration | Median decode (tok/s) | Median request wall time (s) | Natural stops |
+|---|---:|---:|---:|
+| 20 CPU expert layers, MTP depth 0 | 37.29 | 11.02 | 3/3 |
+| 20 CPU expert layers, MTP depth 1 | 45.52 | 13.41 | 3/3 |
+| 20 CPU expert layers, MTP depth 2 | 45.60 | - | 0/3 |
+| 18 CPU expert layers, MTP depth 2 | 48.12 | - | - |
+
+The 18-CPU-layer depth-2 run left 1,245 MiB free VRAM, and depth 2 hit the 256-token cap on all three runs. I chose 20 CPU expert layers with MTP depth 1 for headroom and clean stops.
+
+### 128K cold start and 116K retrieval
+
+Three guarded 128K cold starts finished in 15.33 to 19.11 s. Planted-code retrieval passed at 116,744 prompt tokens with 157.59 s cold time to first token and 0.127 s on an identical cached repeat. The longest run left 1,653 MiB free VRAM and 5,915 MiB available RAM, peaked at 2.05% full memory PSI, and triggered zero OOM kills.
+
+### 16-turn `everyday-convo-v1` vs Qwen3.6
+
+Isolated serial runs with no tool schemas, anonymized and scored from 0 to 100 by Gemini 4 Neon High.
+
+| Metric | Qwen4 35B-A3B IQ4_XS (128K) | Qwen3.6 35B-A3B IQ4_XS-MTP |
+|---|---:|---:|
+| Overall score (0 to 100) | 78.4 | 59.4 |
+| Median turn time | 17.88 s | 17.93 s |
+| Total request time (16 turns) | 293.54 s | 263.39 s |
+| Total generated tokens | 12,038 | 14,000 |
+| Estimated reasoning tokens | 5,640 | 6,128 |
+| 1,024-token cap hits | 5 | 8 |
+
+On 2026-12-05 I attached Unsloth `mmproj-F16.gguf` with `--no-mmproj-offload` so vision runs on CPU without taking VRAM, and verified image input through Hermes CLI. Full details are in [`results/2026-12-04-qwen4/`](../results/2026-12-04-qwen4/).
 
 ## What I took from this
 

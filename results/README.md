@@ -4,6 +4,7 @@ These folders contain selected benchmark data. Each dated folder has a README th
 
 | Folder | Hardware | Contents |
 |---|---|---|
+| [`2026-12-04-qwen4/`](2026-12-04-qwen4/) | i5-13600KF, RX 9070 16 GB, 24 GB DDR4 | Qwen4 35B-A3B IQ4_XS 128K MTP screening, 116K retrieval, conversation scores, and CPU vision check |
 | [`2026-11-29-local-models/`](2026-11-29-local-models/) | i5-13600KF, RX 9070 16 GB, 24 GB DDR4 | Bonsai and Inkling conversation, workflow, MTP, and context measurements |
 | [`2026-11-03-24gb/`](2026-11-03-24gb/) | i5-13600KF, RX 9070 16 GB, 24 GB DDR4 | Throughput, synthetic checks, Hermes agent results, production fit, and sanitized resource samples |
 

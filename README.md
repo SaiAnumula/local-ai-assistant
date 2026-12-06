@@ -2,12 +2,12 @@
 
 # Local-first AI assistant
 
-### Hermes · PolyStrata · Ollama (baseline) · open-weight models · Linux
+### Hermes · llama.cpp Vulkan · Qwen4 35B-A3B · Linux
 
 [![CI](https://github.com/SaiAnumula/local-ai-assistant/actions/workflows/ci.yml/badge.svg)](https://github.com/SaiAnumula/local-ai-assistant/actions/workflows/ci.yml)
-![Status](https://img.shields.io/badge/status-paused%20(PolyStrata)-f59e0b?style=flat-square)
+![Status](https://img.shields.io/badge/status-active%20(Qwen4%20IQ4__XS%20128K)-22c55e?style=flat-square)
 ![Platform](https://img.shields.io/badge/platform-Linux-FCC624?style=flat-square&logo=linux&logoColor=black)
-![Runtime](https://img.shields.io/badge/runtime-PolyStrata%20%2F%20Ollama-000000?style=flat-square)
+![Runtime](https://img.shields.io/badge/runtime-llama.cpp%20Vulkan-000000?style=flat-square)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
 
 </div>
@@ -16,12 +16,13 @@ I run a personal assistant on my own desktop with [Hermes](https://github.com/no
 
 This repo documents the assistant and the tests I use to choose models for it. It includes runnable benchmarks, published measurements, and notes on what fit on a 16 GB GPU.
 
-> **Status (2026-11-26).** I retired standalone Ollama on 2026-11-24 and moved the local stack to PolyStrata with Ornith 1.5 35B. That local PolyStrata setup is paused, so Hermes runs on hosted inference for daily use. The earlier Ollama baseline and the late-November PolyStrata and Inkling benchmarks are both documented below.
+> **Status (2026-12-04).** Hermes runs locally on Qwen4 35B-A3B (`UD-IQ4_XS`) at 128K context (131,072 tokens) through upstream llama.cpp Vulkan (`b12969`), with MTP depth 1, 20 CPU expert layers, and a CPU-resident vision projector. Qwen3.6 35B-A3B stays configured as a local fallback under `--models-max 1`. Earlier Ollama and late-November benchmarks remain below for comparison.
 
 ## Model testing
 
 - [Run the benchmarks](benchmarks/) for conversation quality, Hermes tool use, and Ollama performance.
-- [Read the latest results](results/2026-11-29-local-models/) for Bonsai 2.5 and Inkling 2 Mini.
+- [Read the latest results](results/2026-12-04-qwen4/) for Qwen4 35B-A3B (`UD-IQ4_XS`) at 128K context.
+- [Read the late-November results](results/2026-11-29-local-models/) for Bonsai 2.5 and Inkling 2 Mini.
 - [Compare earlier runs](benchmarks/model-results.md), including the 24 GB Ollama baseline and the late-November conversation scores.
 
 ## Highlights
@@ -39,10 +40,10 @@ flowchart TD
     User["CLI or Discord"] --> Hermes["Hermes agent"]
     WebUI["Web UI"] --> Gateway["Hermes gateway"]
     Gateway --> Hermes
-    Hermes --> Memory["Mnemosyne memory (local Qdrant)"]
+    Hermes --> Memory["Mnemosyne memory"]
     Hermes --> Tools["Tools and skills"]
-    Hermes --> Hosted["Hosted inference (active daily)"]
-    Hermes -. "paused" .-> PolyStrata["PolyStrata HIP (Ornith 1.5 35B)"]
+    Hermes --> Qwen4["llama.cpp Vulkan (Qwen4 35B-A3B IQ4_XS, 128K)"]
+    Hermes -. "fallback" .-> Qwen36["Qwen3.6 35B-A3B IQ4_XS-MTP"]
     Tools --> Services["SearXNG, Crawl4AI, files, terminal, calendar"]
 ```
 
@@ -65,16 +66,17 @@ Confirmed against the live local Ollama install on 2026-11-05, before local infe
 
 ## Current daily setup
 
-Confirmed on 2026-11-26. I uninstalled standalone Ollama on 2026-11-24, reclaiming about 171 GiB, and moved the local runtime to PolyStrata with Ornith 1.5 35B. That local setup is paused, so Hermes uses hosted inference while search, extraction, and memory still run on the PC.
+Confirmed on 2026-12-05. Hermes runs locally against a single-slot llama.cpp Vulkan router (`--models-max 1`) serving Qwen4 35B-A3B at 128K context, with CPU-offloaded vision so the projector does not take VRAM.
 
 | Layer | Configuration |
 |---|---|
-| Agent | Hermes (backend and multiplexed Discord gateway) on CachyOS |
-| Local inference (paused) | PolyStrata (HIP) with Ornith 1.5 35B-A3B Apex-I Compact on the RX 9070 and 24 GB desktop |
-| Daily hosted inference | OpenCode Go (`glm-5.3-flash`) with OpenRouter (`deepseek/deepseek-v4.1-flash`) fallback |
-| Research sub-profile | Sandboxed Gemma profile (`gemini-4-hydrogen-high`) for public web sweeps |
+| Agent | Hermes on CachyOS |
+| Inference | Upstream llama.cpp Vulkan (`b12969`) router with `--models-max 1` |
+| Primary model | `Qwen4-35B-A3B-UD-IQ4_XS`, 131,072-token context, MTP depth 1, 20 CPU expert layers |
+| Vision | Unsloth `mmproj-F16.gguf` on CPU (`--no-mmproj-offload`) |
+| Local fallback | `Qwen3.6-35B-A3B` IQ4_XS-MTP |
 | Web search and extract | Self-hosted SearXNG and Crawl4AI containers on loopback |
-| Memory | Mnemosyne backed by local Qdrant |
+| Memory | Mnemosyne |
 | Interfaces | CLI, Discord gateway, private web dashboard over Tailscale |
 
 ## Hardware
@@ -133,6 +135,20 @@ In late November 2026 I retired standalone Ollama and tested Inkling 2 Mini on l
 | Qwen3.6 35B-A3B UD-Q4_K_M (PolyStrata HIP) | 69.4 | 48.0 tok/s | 18.31 s | 9/14 (12/14 evidence) |
 
 Ornith 1.5 35B on PolyStrata also passed a 96K-token retrieval check, recalling 5 of 5 anchors at 96,244 prompt tokens with an 84.4 s time to first token. Full tables are in [benchmarks/model-results.md](benchmarks/model-results.md#late-november-2026-polystrata-inkling-2-mini-and-conversation-benchmarks).
+
+### December 2026: Qwen4 35B-A3B at 128K
+
+On 2026-12-04 I tested Unsloth `Qwen4-35B-A3B-UD-IQ4_XS` at 131,072 context on upstream llama.cpp Vulkan (`b12969`) on the 24 GB RAM and RX 9070 desktop.
+
+| Test | Qwen4 35B-A3B IQ4_XS (128K) | Qwen3.6 35B-A3B IQ4_XS-MTP |
+|---|---:|---:|
+| MTP depth 1 median decode (20 CPU expert layers) | 45.52 tok/s | - |
+| 16-turn `everyday-convo-v1` score (Gemini 4 Neon High) | 78.4 / 100 | 59.4 / 100 |
+| 16-turn median turn time | 17.88 s | 17.93 s |
+| 16-turn total request time | 293.54 s | 263.39 s |
+| 1,024-token output cap hits (16 turns) | 5 | 8 |
+
+Three guarded 128K cold starts finished in 15.33 to 19.11 s. Planted-code retrieval passed at 116,744 prompt tokens with 157.59 s cold time to first token and 0.127 s on an identical cached repeat, leaving 1,653 MiB free VRAM and 5,915 MiB available RAM. Full tables are in [results/2026-12-04-qwen4/](results/2026-12-04-qwen4/) and [benchmarks/model-results.md](benchmarks/model-results.md#december-2026-qwen4-35b-a3b-iq4_xs-at-128k).
 
 ## Tooling
 
